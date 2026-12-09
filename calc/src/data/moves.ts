@@ -5420,8 +5420,9 @@ const CHAMPIONS_NATDEX_ILLEGAL =
 
 const CHAMPIONS_NATDEX: {[name: string]: MoveData} = extend(
   true, {},
-  Object.fromEntries(Object.entries(SV).filter(([name, move]) =>
-    !CHAMPIONS_NATDEX_ILLEGAL.has(name) && !move.isZ && !move.isMax)),
+  Object.fromEntries(Object.keys(SV)
+    .filter(m => !CHAMPIONS_NATDEX_ILLEGAL.has(m) && !SV[m].isZ && !SV[m].isMax)
+    .map(m => [m, SV[m]])),
   CHAMPIONS_PATCH
 );
 
