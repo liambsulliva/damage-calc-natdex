@@ -7,14 +7,17 @@ import {Species} from './species';
 import {Types} from './types';
 import {Natures} from './natures';
 
+export const CHAMPIONS_NATDEX = 10;
+
 export const Generations: I.Generations = new (class {
-  get(gen: I.GenerationNum) {
-    return new Generation(gen);
+  get(gen: I.GenerationNum, natdex = false) {
+    return new Generation(gen, natdex);
   }
 })();
 
 class Generation implements I.Generation {
   num: I.GenerationNum;
+  natdex: boolean;
 
   abilities: Abilities;
   items: Items;
@@ -23,14 +26,19 @@ class Generation implements I.Generation {
   types: Types;
   natures: Natures;
 
-  constructor(num: I.GenerationNum) {
+  constructor(num: I.GenerationNum, natdex: boolean) {
+    // Only Champions has a National Dex variant: Champions mechanics, every legal National Dex
+    // Pokemon, move, item and ability, as in Smogon's [Gen 9 Champions] National Dex
+    if (natdex && num !== 0) throw new Error(`No National Dex data for generation ${num}`);
     this.num = num;
+    this.natdex = natdex;
 
-    this.abilities = new Abilities(num);
-    this.items = new Items(num);
-    this.moves = new Moves(num);
-    this.species = new Species(num);
-    this.types = new Types(num);
+    const data: I.DataIndex = natdex ? CHAMPIONS_NATDEX : num;
+    this.abilities = new Abilities(data);
+    this.items = new Items(data);
+    this.moves = new Moves(data);
+    this.species = new Species(data);
+    this.types = new Types(data);
     this.natures = new Natures();
   }
 }

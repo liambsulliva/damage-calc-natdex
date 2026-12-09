@@ -263,8 +263,14 @@ footer a.cur, footer a.cur:hover {
 	cursor: default;
 }
 
-.modeSelection .btn {
-    min-height: 2.5em;
+/* Every button in the settings row is two lines tall: multi-word labels break onto a second line,
+   one-word labels sit centred */
+.genSelection .btn, .notationSelection .btn, .rosterSelection .btn, .modeSelection .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.4em;
+    line-height: 1.2em;
     vertical-align: middle;
 }
 
@@ -499,10 +505,11 @@ th {
     background: #ffff99;
 }
 
-.genSelection, .notationSelection, .modeSelection {
+.genSelection, .notationSelection, .rosterSelection, .modeSelection {
     display: inline-block;
     position: relative;
-    top: -8px;
+    /* centres the row between the title and the rule below it */
+    top: -1.67px;
 }
 
 /* header */

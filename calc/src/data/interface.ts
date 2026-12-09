@@ -37,12 +37,16 @@ export type MoveTarget =
   'allAdjacent' | 'allAdjacentFoes' | 'allies' | 'allySide' | 'allyTeam' |
   'any' | 'foeSide' | 'normal' | 'randomNormal' | 'scripted' | 'self';
 
+// Data tables are indexed by generation, with the Champions National Dex tables at 10
+export type DataIndex = GenerationNum | 10;
+
 export interface Generations {
-  get(gen: GenerationNum): Generation;
+  get(gen: GenerationNum, natdex?: boolean): Generation;
 }
 
 export interface Generation {
   readonly num: GenerationNum;
+  readonly natdex?: boolean;
   readonly abilities: Abilities;
   readonly items: Items;
   readonly moves: Moves;

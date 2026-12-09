@@ -810,12 +810,20 @@ const BERRIES: {[berry: string]: {t: I.TypeName; p: number}} = {
 
 export const MEGA_STONES = Object.assign({}, GEN_6_MEGA_STONES, ZA_MEGA_STONES);
 
-export const ITEMS = [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV];
+// Z-Move Clause bans Z-Crystals in [Gen 9 Champions] National Dex
+const CHAMPIONS_NATDEX_ILLEGAL = [
+  'Cherish Ball', 'Crucibellite', 'Darkranite', 'Magearnite', 'Vile Vial', 'Zeraorite', 'Zygardite',
+];
+const CHAMPIONS_NATDEX = [...new Set([...SV, ...CHAMPIONS])]
+  .filter(i => !i.endsWith('ium Z') && !CHAMPIONS_NATDEX_ILLEGAL.includes(i))
+  .sort();
+
+export const ITEMS = [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV, CHAMPIONS_NATDEX];
 
 export class Items implements I.Items {
-  private readonly gen: I.GenerationNum;
+  private readonly gen: I.DataIndex;
 
-  constructor(gen: I.GenerationNum) {
+  constructor(gen: I.DataIndex) {
     this.gen = gen;
   }
 

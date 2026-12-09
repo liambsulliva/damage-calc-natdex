@@ -1110,7 +1110,7 @@ function createPokemon(pokeInfo) {
 		var pokemonMoves = [];
 		for (var i = 0; i < 4; i++) {
 			var moveName = moveNames[i];
-			pokemonMoves.push(new calc.Move(gen, moves[moveName] ? moveName : "(No Move)", {ability: ability, item: item}));
+			pokemonMoves.push(new calc.Move(GENERATION, moves[moveName] ? moveName : "(No Move)", {ability: ability, item: item}));
 		}
 
 		if (isRandoms) {
@@ -1119,7 +1119,7 @@ function createPokemon(pokeInfo) {
 			});
 		}
 
-		return new calc.Pokemon(gen, name, {
+		return new calc.Pokemon(GENERATION, name, {
 			level: set.level,
 			ability: set.ability,
 			abilityOn: true,
@@ -1179,7 +1179,7 @@ function createPokemon(pokeInfo) {
 		// FIXME the Pokemon constructor expects non-dynamaxed HP
 		if (pokeInfo.isDynamaxed) curHP = Math.floor(curHP / 2);
 		var types = [pokeInfo.find(".type1").val(), pokeInfo.find(".type2").val()];
-		return new calc.Pokemon(gen, name, {
+		return new calc.Pokemon(GENERATION, name, {
 			level: ~~pokeInfo.find(".level").val(),
 			ability: ability,
 			abilityOn: pokeInfo.find(".abilityToggle").is(":checked"),
@@ -1260,7 +1260,7 @@ function getMoveDetails(moveInfo, opts) {
 		if (isStellar) overrides.self = {boosts: {atk: -1, spa: -1}};
 	}
 	if (gen >= 4) overrides.category = moveInfo.find(".move-cat").val();
-	return new calc.Move(gen, moveName, {
+	return new calc.Move(GENERATION, moveName, {
 		ability: opts.ability, item: opts.item, useZ: isZMove, useMax: opts.isDynamaxed, overrideMove: opts.overrideMove,
 		isCrit: isCrit, hits: hits, timesUsed: timesUsed, timesUsedWithMetronome: timesUsedWithMetronome,
 		isStellarFirstUse: isStellarFirstUse, overrides: overrides
@@ -1407,7 +1407,7 @@ function calcStat(poke, StatID) {
 		if (StatID !== "hp") nature = poke.find(".nature").val();
 	}
 	// Shedinja still has 1 max HP during the effect even if its Dynamax Level is maxed (DaWoblefet)
-	var total = calc.calcStat(gen, legacyStatToStat(StatID), base, ivs, evs, level, nature);
+	var total = calc.calcStat(GENERATION, legacyStatToStat(StatID), base, ivs, evs, level, nature);
 	if (gen > 7 && StatID === "hp" && poke.isDynamaxed && total !== 1) {
 		total *= 2;
 	}
@@ -1533,7 +1533,6 @@ $(".gen").change(function () {
 			params.sort();
 			var path = window.location.pathname + '?' + params;
 			window.history.pushState({}, document.title, path);
-			gtag('config', 'UA-26211653-3', {'page_path': path});
 		}
 	}
 	genWasChanged = true;
@@ -1920,37 +1919,88 @@ function loadCustomList(id) {
 	});
 }
 
+var SETDEX_CHAMPIONS_NATDEX;
+
+// [Gen 9 Champions] National Dex has no Smogon sets yet, so it takes the Champions sets
+// plus the Gen 9 National Dex ones that Z-Move Clause and Terastal Clause don't rule out.
+// The set loader converts their EVs to stat points.
+function getChampionsNatDexSets() {
+	if (SETDEX_CHAMPIONS_NATDEX) return SETDEX_CHAMPIONS_NATDEX;
+	var sets = {};
+	var champions = SETDEX[0];
+	var sv = SETDEX[9];
+	for (var pokemon in calc.SPECIES[10]) {
+		var merged = {};
+		var setName;
+		if (champions[pokemon]) {
+			for (setName in champions[pokemon]) merged[setName] = champions[pokemon][setName];
+		}
+		if (sv[pokemon]) {
+			for (setName in sv[pokemon]) {
+				var set = sv[pokemon][setName];
+				if (setName.indexOf("National Dex") !== 0) continue;
+				if (set.item && / Z$/.test(set.item)) continue;
+				var copy = $.extend(true, {}, set);
+				delete copy.teraType;
+				merged[setName] = copy;
+			}
+		}
+		if (Object.keys(merged).length) sets[pokemon] = merged;
+	}
+	SETDEX_CHAMPIONS_NATDEX = sets;
+	return sets;
+}
+
+function loadChampions(isNatDex) {
+	/* eslint-disable */
+	gen = 0;
+	GENERATION = calc.Generations.get(gen, isNatDex);
+	/* eslint-enable */
+	var data = isNatDex ? 10 : 0;
+	pokedex = calc.SPECIES[data];
+	setdex = isNatDex ? getChampionsNatDexSets() : SETDEX[0];
+	typeChart = calc.TYPE_CHART[data];
+	moves = calc.MOVES[data];
+	items = calc.ITEMS[data];
+	abilities = calc.ABILITIES[data];
+	clearField();
+	$("#importedSets").prop("checked", false);
+	loadDefaultLists();
+	$("input:radio[name='format']").change();
+	var typeOptions = getSelectOptions(Object.keys(typeChart));
+	$("select.type1, select.move-type").find("option").remove().end().append(typeOptions);
+	$("select.type2").find("option").remove().end().append("<option value=\"\">(none)</option>" + typeOptions);
+	var moveOptions = getSelectOptions(Object.keys(moves), true);
+	$("select.move-selector").find("option").remove().end().append(moveOptions);
+	var abilityOptions = getSelectOptions(abilities, true);
+	$("select.ability").find("option").remove().end().append("<option value=\"\">(other)</option>" + abilityOptions);
+	var itemOptions = getSelectOptions(items, true);
+	$("select.item").find("option").remove().end().append("<option value=\"\">(none)</option>" + itemOptions);
+
+	$(".set-selector").val(getFirstValidSetOption().id);
+	$(".set-selector").change();
+}
+
+$(".roster").change(function () {
+	var isNatDex = $("#roster-natdex").prop("checked");
+	var params = new URLSearchParams(window.location.search);
+	if (isNatDex) params.set("natdex", "");
+	else params.delete("natdex");
+	params = ("" + params).replace(/natdex=(&|$)/, "natdex$1");
+	if (window.history && window.history.replaceState) {
+		window.history.replaceState({}, document.title, window.location.pathname + (params.length ? "?" + params : ""));
+	}
+	loadChampions(isNatDex);
+});
+
 $(document).ready(function () {
 	var params = new URLSearchParams(window.location.search);
 	var g = GENERATION[params.get('gen')] || 9;
 	if ($("#champions").prop("checked")) {
-		/* eslint-disable */
 		g = 0;
-		gen = 0;
-		GENERATION = calc.Generations.get(gen);
-		/* eslint-enable */
-		pokedex = calc.SPECIES[gen];
-		setdex = SETDEX[gen];
-		typeChart = calc.TYPE_CHART[gen];
-		moves = calc.MOVES[gen];
-		items = calc.ITEMS[gen];
-		abilities = calc.ABILITIES[gen];
-		clearField();
-		$("#importedSets").prop("checked", false);
-		loadDefaultLists();
-		$("input:radio[name='format']").change();
-		var typeOptions = getSelectOptions(Object.keys(typeChart));
-		$("select.type1, select.move-type").find("option").remove().end().append(typeOptions);
-		$("select.type2").find("option").remove().end().append("<option value=\"\">(none)</option>" + typeOptions);
-		var moveOptions = getSelectOptions(Object.keys(moves), true);
-		$("select.move-selector").find("option").remove().end().append(moveOptions);
-		var abilityOptions = getSelectOptions(abilities, true);
-		$("select.ability").find("option").remove().end().append("<option value=\"\">(other)</option>" + abilityOptions);
-		var itemOptions = getSelectOptions(items, true);
-		$("select.item").find("option").remove().end().append("<option value=\"\">(none)</option>" + itemOptions);
-
-		$(".set-selector").val(getFirstValidSetOption().id);
-		$(".set-selector").change();
+		var isNatDex = params.has('natdex');
+		$(isNatDex ? "#roster-natdex" : "#roster-champions").prop("checked", true);
+		loadChampions(isNatDex);
 	}
 	$("#gen" + g).prop("checked", true);
 	$("#gen" + g).change();

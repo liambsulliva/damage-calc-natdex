@@ -11,6 +11,7 @@
     "globals": {
         "calc": false,
         "gen": false,
+        "GENERATION": false,
         "mode": false,
         "typeChart": true,
         "getSetOptions": false,

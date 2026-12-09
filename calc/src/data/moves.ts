@@ -5413,12 +5413,27 @@ const CHAMPIONS: {[name: string]: MoveData} = extend(
 // @ts-expect-error readonly
 delete CHAMPIONS['Freeze-Dry'].secondaries;
 
-export const MOVES = [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV];
+// Z-Move Clause and the lack of Dynamax keep Z-Moves and Max Moves out of
+// [Gen 9 Champions] National Dex, along with CAP and unreleased moves
+const CHAMPIONS_NATDEX_ILLEGAL =
+  new Set(['Nihil Light', 'Paleo Wave', 'Polar Flare', 'Shadow Strike']);
+
+const CHAMPIONS_NATDEX: {[name: string]: MoveData} = extend(
+  true, {},
+  Object.fromEntries(Object.entries(SV).filter(([name, move]) =>
+    !CHAMPIONS_NATDEX_ILLEGAL.has(name) && !move.isZ && !move.isMax)),
+  CHAMPIONS_PATCH
+);
+
+// @ts-expect-error readonly
+delete CHAMPIONS_NATDEX['Freeze-Dry'].secondaries;
+
+export const MOVES = [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV, CHAMPIONS_NATDEX];
 
 export class Moves implements I.Moves {
-  private readonly gen: I.GenerationNum;
+  private readonly gen: I.DataIndex;
 
-  constructor(gen: I.GenerationNum) {
+  constructor(gen: I.DataIndex) {
     this.gen = gen;
   }
 

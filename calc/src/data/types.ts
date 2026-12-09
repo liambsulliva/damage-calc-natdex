@@ -433,12 +433,12 @@ const SV: TypeChart = extend(true, {}, SS, {
 
 const CHAMPIONS = SS;
 
-export const TYPE_CHART = [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV];
+export const TYPE_CHART = [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV, CHAMPIONS];
 
 export class Types implements I.Types {
-  private readonly gen: I.GenerationNum;
+  private readonly gen: I.DataIndex;
 
-  constructor(gen: I.GenerationNum) {
+  constructor(gen: I.DataIndex) {
     this.gen = gen;
   }
 

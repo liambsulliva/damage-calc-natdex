@@ -10887,12 +10887,42 @@ for (const species of Object.values(CHAMPIONS)) {
   }
 }
 
-export const SPECIES = [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV];
+// [Gen 9 Champions] National Dex allows every species Champions has, plus every species Showdown
+// gives a National Dex tier. What remains out are CAP and the formes neither allows.
+const CHAMPIONS_NATDEX_ILLEGAL = [
+  'Ababo', 'Argalis', 'Arghonaut', 'Astrolotl', 'Aurumoth', 'Brattler', 'Breezi', 'Caimanoe',
+  'Caribolt', 'Cawdet', 'Cawmodore', 'Chromera', 'Chuggalong', 'Chuggon', 'Colossoil',
+  'Coribalis', 'Cresceidon', 'Crucibelle', 'Crucibelle-Mega', 'Cupra', 'Cyclohm', 'Darkrai-Mega',
+  'Dorsoil', 'Draggalong', 'Duohm', 'Electrelk', 'Embirch', 'Equilibra', 'Eternatus-Eternamax',
+  'Fawnifer', 'Fidgit', 'Flarelm', 'Floatoy', 'Greninja-Ash', 'Hemogoblin', 'Jumbao', 'Justyke',
+  'Kerfluffle', 'Kitsunoh', 'Krilowatt', 'Magearna-Mega', 'Magearna-Original-Mega', 'Malaconda',
+  'Miasmaw', 'Miasmite', 'Mollux', 'Monohm', 'Mumbao', 'Naviathan', 'Necturine', 'Necturna',
+  'Nohface', 'Obliteryx', 'Pajantom', 'Plasmanta', 'Pluffle', 'Privatyke', 'Protowatt', 'Pyroak',
+  'Ramnarok', 'Ramnarok-Radiant', 'Rebble', 'Revenankh', 'Saharaja', 'Saharascal', 'Scattervein',
+  'Scratchet', 'Shox', 'Smogecko', 'Smoguana', 'Smokomodo', 'Snaelstrom', 'Snugglow', 'Solotl',
+  'Stratagem', 'Swirlpool', 'Syclant', 'Syclar', 'Tactite', 'Tomohawk', 'Venomicon',
+  'Venomicon-Epilogue', 'Volkraken', 'Volkritter', 'Voodoll', 'Voodoom', 'Zeraora-Mega',
+  'Zygarde-Mega',
+];
+
+const CHAMPIONS_NATDEX: {[name: string]: SpeciesData} = extend(true, {}, SV);
+for (const name of CHAMPIONS_NATDEX_ILLEGAL) delete CHAMPIONS_NATDEX[name];
+for (const species of Object.values(CHAMPIONS_NATDEX)) {
+  if (species.otherFormes) {
+    // @ts-expect-error readonly
+    species.otherFormes = species.otherFormes.filter(f => f in CHAMPIONS_NATDEX);
+    // @ts-expect-error readonly
+    if (!species.otherFormes.length) delete species.otherFormes;
+  }
+}
+
+export const SPECIES =
+  [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV, CHAMPIONS_NATDEX];
 
 export class Species implements I.Species {
-  private readonly gen: I.GenerationNum;
+  private readonly gen: I.DataIndex;
 
-  constructor(gen: I.GenerationNum) {
+  constructor(gen: I.DataIndex) {
     this.gen = gen;
   }
 

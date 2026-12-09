@@ -441,12 +441,15 @@ const CHAMPIONS = SV.filter(a => ![
   'Zen Mode',
 ].includes(a));
 
-export const ABILITIES = [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV];
+const CAP_ABILITIES = ['Mountaineer', 'Persistent', 'Rebound'];
+const CHAMPIONS_NATDEX = SV.filter(a => !CAP_ABILITIES.includes(a));
+
+export const ABILITIES = [CHAMPIONS, RBY, GSC, ADV, DPP, BW, XY, SM, SS, SV, CHAMPIONS_NATDEX];
 
 export class Abilities implements I.Abilities {
-  private readonly gen: I.GenerationNum;
+  private readonly gen: I.DataIndex;
 
-  constructor(gen: I.GenerationNum) {
+  constructor(gen: I.DataIndex) {
     this.gen = gen;
   }
 

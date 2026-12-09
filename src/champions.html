@@ -10,19 +10,11 @@
     <link type="text/css" rel="stylesheet" href="./css/main.css?" />
     <link type="text/css" rel="stylesheet" href="./css/vendor/bootstrap.css" />
     <link type="text/css" rel="stylesheet" href="./css/dark-theme.css?" id="dark-theme-styles">
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-26211653-3"></script>
+    <!-- The bare domain opens the Champions National Dex calc -->
     <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'UA-26211653-3');
-
-        window.onerror = function(err, uri, line) {
-            gtag('event', 'exception', {'description': uri + ':' + line + ': ' + err});
-            return false;
-        };
+        if (window.location.pathname === '/' && !window.location.search) {
+            window.location.replace('champions.html?natdex');
+        }
     </script>
     <!-- Immediately loads the dark theme in order to reduce FOIT -->
     <script>
@@ -58,14 +50,19 @@
             <input class="notation visually-hidden" type="radio" name="notation" id="pixels" value="px" /><label class="btn btn-small btn-left" for="pixels">48th</label>
             <input class="notation visually-hidden" type="radio" name="notation" id="percentage" value="%" /><label class="btn btn-small btn-right" for="percentage">100%</label>
         </span>
+        <span class="rosterSelection" aria-labelledby="selectRosterInstruction" role="radiogroup" title="Select which Pok&eacute;mon, moves, items and abilities are available.">
+            <span class="visually-hidden" id="selectRosterInstruction">Select which Pok&eacute;mon, moves, items and abilities are available.</span>
+            <input class="roster visually-hidden" type="radio" name="roster" id="roster-champions" value="champions" checked="checked" /><label class="btn btn-wide btn-left" for="roster-champions">Champions</label>
+            <input class="roster visually-hidden" type="radio" name="roster" id="roster-natdex" value="natdex" /><label class="btn btn-wide btn-right" for="roster-natdex"><span>National<br>Dex</span></label>
+        </span>
         <span class="modeSelection" aria-labelledby="selectModeInstruction" role="radiogroup" title="Select the calculator's mode of function.">
             <span class="visually-hidden" id="selectModeInstruction">Select the calculator's mode of function.</span>
-            <input class="mode visually-hidden" type="radio" name="mode" id="one-vs-one"/><label class="btn btn-left btn-wide" for="one-vs-one">One vs One</label>
-            <input class="mode visually-hidden" type="radio" name="mode" id="one-vs-all" /><label class="btn btn-mid btn-wide" for="one-vs-all">One vs All</label>
-            <input class="mode visually-hidden" type="radio" name="mode" id="all-vs-one" /><label class="btn btn-mid btn-wide" for="all-vs-one">All vs One</label>
+            <input class="mode visually-hidden" type="radio" name="mode" id="one-vs-one"/><label class="btn btn-left btn-wide" for="one-vs-one"><span>One vs<br>One</span></label>
+            <input class="mode visually-hidden" type="radio" name="mode" id="one-vs-all" /><label class="btn btn-mid btn-wide" for="one-vs-all"><span>One vs<br>All</span></label>
+            <input class="mode visually-hidden" type="radio" name="mode" id="all-vs-one" /><label class="btn btn-mid btn-wide" for="all-vs-one"><span>All vs<br>One</span></label>
             <input class="mode visually-hidden" type="radio" name="mode" id="champions" checked="checked"/><label class="btn btn-mid btn-wide" for="champions">Champions</label>
-            <input class="mode visually-hidden" type="radio" name="mode" id="randoms" /><label class="btn btn-mid btn-wide" for="randoms">Random Battles</label>
-            <input class="mode visually-hidden" type="radio" name="mode" id="oms" /><label class="btn btn-right btn-wide" for="oms">Other Metagames</label>
+            <input class="mode visually-hidden" type="radio" name="mode" id="randoms" /><label class="btn btn-mid btn-wide" for="randoms"><span>Random<br>Battles</span></label>
+            <input class="mode visually-hidden" type="radio" name="mode" id="oms" /><label class="btn btn-right btn-wide" for="oms"><span>Other<br>Metagames</span></label>
         </span>
     </div>
     <hr />
