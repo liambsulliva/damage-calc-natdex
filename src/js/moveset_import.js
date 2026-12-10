@@ -290,9 +290,24 @@ function addToDex(poke) {
 	updateDex(customsets);
 }
 
+//* Stat points stop at 32, so a bigger number means the pasted spread was in EVs
+function restoreEVs(set) {
+	var hasEVs = Object.keys(set.sps || {}).some(function (stat) {
+		return set.sps[stat] > 32;
+	});
+	if (!hasEVs) return;
+	set.evs = set.sps;
+	delete set.sps;
+}
+
 function updateDex(customsets) {
 	for (var pokemon in customsets) {
 		for (var moveset in customsets[pokemon]) {
+			restoreEVs(customsets[pokemon][moveset]);
+			if (SETDEX_CHAMPIONS_NATDEX) {
+				if (!SETDEX_CHAMPIONS_NATDEX[pokemon]) SETDEX_CHAMPIONS_NATDEX[pokemon] = {};
+				SETDEX_CHAMPIONS_NATDEX[pokemon][moveset] = customsets[pokemon][moveset];
+			}
 			if (!SETDEX_CHAMPIONS[pokemon]) SETDEX_CHAMPIONS[pokemon] = {};
 			SETDEX_CHAMPIONS[pokemon][moveset] = customsets[pokemon][moveset];
 			if (!SETDEX_SV[pokemon]) SETDEX_SV[pokemon] = {};
