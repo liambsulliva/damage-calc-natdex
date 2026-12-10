@@ -29,12 +29,25 @@ describe('Champions National Dex', () => {
     expect(gen.items.get('firiumz' as any)).toBeUndefined();
   });
 
-  test('calculates with stat points at level 50', () => {
+  test('calculates with stat points at level 100', () => {
     const attacker = new calc.Pokemon(gen, 'Kyogre-Primal', {evs: {spa: 32}, nature: 'Modest'});
     const defender = new calc.Pokemon(gen, 'Garchomp-Mega', {evs: {hp: 32}});
     const result = calc.calculate(gen, attacker, defender, new calc.Move(gen, 'Origin Pulse'));
-    expect(attacker.level).toBe(50);
-    expect(result.range()).toEqual([138, 163]);
+    expect(attacker.level).toBe(100);
+    expect(attacker.stats.spa).toBe(504);
+    expect(defender.stats.hp).toBe(420);
+    expect(result.range()).toEqual([264, 312]);
+  });
+
+  test('uses the level for stats', () => {
+    const gengar = new calc.Pokemon(gen, 'Gengar', {level: 50, evs: {spe: 1}});
+    expect(gengar.stats.spe).toBe(131);
+  });
+
+  test('leaves the Champions roster at level 50', () => {
+    const garchomp = new calc.Pokemon(calc.Generations.get(0), 'Garchomp', {evs: {hp: 32}});
+    expect(garchomp.level).toBe(50);
+    expect(garchomp.stats.hp).toBe(215);
   });
 
   test('rejects National Dex data outside Champions', () => {

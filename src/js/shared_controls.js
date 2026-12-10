@@ -1396,7 +1396,7 @@ function calcStat(poke, StatID) {
 	var evs = ~~stat.find(".evs").val();
 	var nature, ivs;
 	if (gen === 0) {
-		level = 50;
+		level = GENERATION.natdex ? 100 : 50;
 		ivs = 31;
 		evs = ~~stat.find(".sps").val();
 		if (StatID !== "hp") nature = poke.find(".nature").val();

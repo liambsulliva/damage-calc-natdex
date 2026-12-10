@@ -56,7 +56,7 @@ export class Pokemon implements State.Pokemon {
     this.name = options.name || name as I.SpeciesName;
     this.types = this.species.types;
 
-    this.level = gen.num === 0 ? 50 : options.level || 100;
+    this.level = gen.num === 0 && !gen.natdex ? 50 : options.level || 100;
     this.gender = options.gender || this.species.gender || 'M';
     this.ability = options.ability || this.species.abilities?.[0] || undefined;
     this.abilityOn = !!options.abilityOn;

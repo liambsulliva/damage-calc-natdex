@@ -121,6 +121,10 @@ export const Stats = new (class {
     nature?: string
   ) {
     if (gen.num < 0 || gen.num > 9) throw new Error(`Invalid generation ${gen.num}`);
+    if (gen.natdex) {
+      // Level Clause Mod: the first stat point is worth 4 EVs and each one after it 8
+      return this.calcStatADV(gen.natures, stat, base, 31, ev && ev * 8 - 4, level, nature);
+    }
     if (gen.num === 0) return this.calcStatChampions(gen.natures, stat, base, ev, nature);
     if (gen.num < 3) return this.calcStatRBY(stat, base, iv, ev, level);
     return this.calcStatADV(gen.natures, stat, base, iv, ev, level, nature);
