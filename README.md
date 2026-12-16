@@ -5,6 +5,12 @@
 
 Damage calculator for all generations of Pokémon battling.
 
+This is my fork of [smogon/damage-calc][0]. It adds a National Dex roster to the Champions calculator,
+with Pokémon, moves, items and abilities from outside the Champions roster, at level 100. Use it at
+https://pokecalc.liambsullivan.com, which GitHub Pages deploys from `master`.
+
+The rest of this README comes from the original repository.
+
 If you are currently looking at [smogon/damage-calc][0] and not
 a fork, this is the official repository for the Pokémon Showdown! damage calculator:
 https://calc.pokemonshowdown.com.
